@@ -1,0 +1,181 @@
+/* SPDX-License-Identifier: MIT
+ * Rezolv Design Tokens — derived from Rezolv Part 6 Visual Design Specification (WCAG 2.1 AA)
+ */
+
+@layer reset, tokens, base, layout, components, previews;
+
+@layer tokens {
+  :root,
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    /* Core surfaces */
+    --bg-canvas: #ffffff;
+    --bg-surface: #f8f8f8;
+    --bg-surface-sunken: #f4f4f4;
+    --bg-surface-hover: #efefef;
+    --bg-surface-elevated: #ffffff;
+
+    /* Typography inks */
+    --fg-primary: #1d1c1d;
+    --fg-secondary: #454245;
+    --fg-muted: #696569;
+
+    /* Structural & control borders */
+    --border-subtle: #dddddd;
+    --border-control: #8c8a8c;
+
+    /* Brand aubergine rail */
+    --rail-bg: #3f0e40;
+    --rail-bg-deep: #350d36;
+    --rail-bg-raised: #4a154b;
+    --rail-fg: #ffffff;
+    --rail-fg-muted: rgba(255, 255, 255, 0.76);
+    --rail-hover: rgba(255, 255, 255, 0.1);
+    --rail-active: rgba(255, 255, 255, 0.16);
+
+    /* Primary & semantic actions */
+    --action-bg: #007a5a;
+    --action-hover: #006a50;
+    --action-fg: #ffffff;
+    --danger-bg: #e01e5a;
+    --danger-hover: #c21e50;
+    --link-fg: #1264a3;
+    --focus-ring: rgba(18, 100, 163, 0.35);
+
+    /* Avatars */
+    --avatar-agent-bg: #1264a3;
+    --avatar-account-bg: #007a5a;
+
+    /* Status & badge tones (WCAG 2.1 AA >= 4.5:1) */
+    --badge-neutral-ink: #454245;
+    --badge-neutral-bg: #eeeeee;
+    --badge-green-ink: #006a50;
+    --badge-green-bg: #e8f5f0;
+    --badge-amber-ink: #8a6116;
+    --badge-amber-bg: #fcf2db;
+    --badge-red-ink: #c21e50;
+    --badge-red-bg: #fdeaf0;
+    --badge-blue-ink: #1264a3;
+    --badge-blue-bg: #e7f1fa;
+    --badge-violet-ink: #7d2c8a;
+    --badge-violet-bg: #f4eaf5;
+
+    /* Status dots */
+    --status-open: #2bac76;
+    --status-pending: #ecb22e;
+    --status-waiting: #36c5f0;
+    --status-resolved: #616061;
+    --status-urgent: #e01e5a;
+
+    /* Icon well ink */
+    --icon-accent: #3f0e40;
+
+    /* Radii & layout */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-pill: 9999px;
+    --container: 1120px;
+    --gutter: 20px;
+
+    /* Typography stacks */
+    --font-sans: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-canvas: #1a1d21;
+    --bg-surface: #222529;
+    --bg-surface-sunken: #19171d;
+    --bg-surface-hover: #2b2f36;
+    --bg-surface-elevated: #2a2e34;
+
+    --fg-primary: #d1d2d3;
+    --fg-secondary: #ababad;
+    --fg-muted: #9a9da3;
+
+    --border-subtle: #3f4147;
+    --border-control: #707378;
+
+    --rail-bg: #19171d;
+    --rail-bg-deep: #121016;
+    --rail-bg-raised: #222529;
+    --rail-fg: rgba(255, 255, 255, 0.92);
+    --rail-fg-muted: rgba(255, 255, 255, 0.68);
+    --rail-hover: rgba(255, 255, 255, 0.08);
+    --rail-active: rgba(255, 255, 255, 0.14);
+
+    --action-bg: #007a5a;
+    --action-hover: #006a50;
+    --action-fg: #ffffff;
+    --danger-bg: #e01e5a;
+    --danger-hover: #c21e50;
+    --link-fg: #4fa3e0;
+    --focus-ring: rgba(79, 163, 224, 0.4);
+
+    --badge-neutral-ink: #c3c4c6;
+    --badge-neutral-bg: #31353a;
+    --badge-green-ink: #2bac76;
+    --badge-green-bg: #10322a;
+    --badge-amber-ink: #ecb22e;
+    --badge-amber-bg: #332a12;
+    --badge-red-ink: #f2789d;
+    --badge-red-bg: #3a1622;
+    --badge-blue-ink: #58b9e8;
+    --badge-blue-bg: #12293a;
+    --badge-violet-ink: #cb9cd6;
+    --badge-violet-bg: #2d1b33;
+
+    --icon-accent: #2bac76;
+  }
+
+  /* No-JS fallback matching OS preference */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+
+      --bg-canvas: #1a1d21;
+      --bg-surface: #222529;
+      --bg-surface-sunken: #19171d;
+      --bg-surface-hover: #2b2f36;
+      --bg-surface-elevated: #2a2e34;
+
+      --fg-primary: #d1d2d3;
+      --fg-secondary: #ababad;
+      --fg-muted: #9a9da3;
+
+      --border-subtle: #3f4147;
+      --border-control: #707378;
+
+      --rail-bg: #19171d;
+      --rail-bg-deep: #121016;
+      --rail-bg-raised: #222529;
+      --rail-fg: rgba(255, 255, 255, 0.92);
+      --rail-fg-muted: rgba(255, 255, 255, 0.68);
+      --rail-hover: rgba(255, 255, 255, 0.08);
+      --rail-active: rgba(255, 255, 255, 0.14);
+
+      --link-fg: #4fa3e0;
+      --focus-ring: rgba(79, 163, 224, 0.4);
+
+      --badge-neutral-ink: #c3c4c6;
+      --badge-neutral-bg: #31353a;
+      --badge-green-ink: #2bac76;
+      --badge-green-bg: #10322a;
+      --badge-amber-ink: #ecb22e;
+      --badge-amber-bg: #332a12;
+      --badge-red-ink: #f2789d;
+      --badge-red-bg: #3a1622;
+      --badge-blue-ink: #58b9e8;
+      --badge-blue-bg: #12293a;
+      --badge-violet-ink: #cb9cd6;
+      --badge-violet-bg: #2d1b33;
+
+      --icon-accent: #2bac76;
+    }
+  }
+}

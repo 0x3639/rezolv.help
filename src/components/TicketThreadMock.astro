@@ -1,0 +1,101 @@
+---
+// Live HTML/CSS Ticket Thread card illustrating Rezolv's mail pipeline
+---
+
+<div class="thread" aria-label="Example Rezolv ticket thread">
+  <div class="thread-head">
+    <div class="subject">Invoice #2049 needs updated EU VAT ID</div>
+    <div class="meta">
+      <span><span class="dot dot-solved"></span>Resolved</span>
+      <span class="chip">billing</span>
+      <span class="chip">Assigned to Maya</span>
+      <span class="chip chip-enc">FLE · k1</span>
+      <span class="num">#1048</span>
+    </div>
+  </div>
+
+  <div class="thread-body">
+    <div class="msg">
+      <div class="avatar customer" aria-hidden="true">NB</div>
+      <div>
+        <div class="msg-head">
+          <strong>Nora Berg</strong>
+          <span class="time">Wed 10:08</span>
+        </div>
+        <p>
+          Hi support, could you reissue invoice 2049 with our updated VAT number
+          DE298410221? I attached the original PDF for reference.
+        </p>
+      </div>
+    </div>
+
+    <div class="msg-event">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 4h16v6H4z"></path>
+        <path d="M4 14h7v6H4z"></path>
+        <path d="m16 14 4 6h-8z"></path>
+      </svg>
+      <span>
+        Automation <strong>"Billing &amp; VAT"</strong> tagged
+        <code>billing</code> and assigned to Maya · Attachment encrypted in R2 (SSE-C)
+      </span>
+    </div>
+
+    <div class="internal-note">
+      <div class="internal-note-head">
+        <span>Maya (internal note)</span>
+        <span>SQL-blocked from AI &amp; customer export</span>
+      </div>
+      <p>
+        Verified VAT number in VIES and generated corrected PDF. Ready to reply
+        with raw <code>Uint8Array</code> attachment.
+      </p>
+    </div>
+
+    <div class="msg">
+      <div class="avatar" aria-hidden="true">MK</div>
+      <div>
+        <div class="msg-head">
+          <strong>Maya (you)</strong>
+          <span class="time">Wed 10:15</span>
+        </div>
+        <p>
+          Updated and attached, Nora. Invoice #2049 now shows DE298410221. I've
+          marked this resolved — reply directly to this email if accounting needs
+          anything else.
+        </p>
+      </div>
+    </div>
+
+    <div class="msg-event">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+      <span>
+        <span class="ok">Delivered</span> via Cloudflare Email Sending (<code>cf-bounce</code>) ·
+        <span class="num">10:15:04</span> · signed CSAT links appended
+      </span>
+    </div>
+
+    <div class="composer">
+      <span>Reply to Nora Berg…</span>
+      <span class="btn btn-primary">Send</span>
+    </div>
+  </div>
+</div>

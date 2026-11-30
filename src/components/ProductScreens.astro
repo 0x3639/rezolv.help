@@ -1,0 +1,138 @@
+---
+// Three-column product preview strip: Reports, Public Help Center, Mobile Phone Inbox
+const dailyBars = [
+  { day: "Mon", created: 82, resolved: 74, total: "34" },
+  { day: "Tue", created: 94, resolved: 91, total: "41" },
+  { day: "Wed", created: 68, resolved: 76, total: "29" },
+  { day: "Thu", created: 88, resolved: 85, total: "38" },
+  { day: "Fri", created: 61, resolved: 64, total: "26" },
+];
+---
+
+<div class="shots">
+  <!-- 1. Reports -->
+  <figure>
+    <div class="shot-frame" aria-label="Reports page preview">
+      <div class="shot-bar">
+        <span>Reports · Last 30 days</span>
+        <span class="pill pill-neutral">Export CSV</span>
+      </div>
+      <div class="shot-body">
+        <div class="rep-kpis">
+          <div class="rep-kpi">
+            <span>Median FRT</span>
+            <strong>14m</strong>
+            <small>98% within SLA</small>
+          </div>
+          <div class="rep-kpi">
+            <span>Resolution</span>
+            <strong>2h 18m</strong>
+            <small>Business hours</small>
+          </div>
+          <div class="rep-kpi">
+            <span>CSAT</span>
+            <strong>96%</strong>
+            <small class="num">n = 84 rated</small>
+          </div>
+        </div>
+
+        <div class="rep-bars" aria-hidden="true">
+          {
+            dailyBars.map((row) => (
+              <div class="rep-bar-row">
+                <span class="day">{row.day}</span>
+                <div class="rep-bar-tracks">
+                  <div class="rep-track">
+                    <div class="rep-fill-in" style={`width: ${row.created}%`} />
+                  </div>
+                  <div class="rep-track">
+                    <div class="rep-fill-out" style={`width: ${row.resolved}%`} />
+                  </div>
+                </div>
+                <span style="text-align: right; color: var(--fg-muted);">{row.total}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>Reports</strong>
+      Volume, first-response and resolution times, CSAT always paired with response
+      counts, and streaming CSV export with formula-injection protection.
+    </figcaption>
+  </figure>
+
+  <!-- 2. Public Help Center -->
+  <figure>
+    <div class="shot-frame" aria-label="Public Help Center preview">
+      <div class="hc-hero">
+        <small>https://support.rezolv.help/help/acme</small>
+        <strong>Acme Support Help Center</strong>
+      </div>
+      <div class="hc-list">
+        <div class="hc-cat">Getting started</div>
+        <div class="hc-article">
+          <strong>Verify webhook signatures with X-Rezolv-Signature</strong>
+          <span>Updated 2 days ago · 3 min read</span>
+        </div>
+        <div class="hc-article">
+          <strong>Rotate ENCRYPTION_KEYS with zero downtime</strong>
+          <span>Updated 5 days ago · 4 min read</span>
+        </div>
+        <div class="hc-cat">Billing &amp; accounts</div>
+        <div class="hc-article">
+          <strong>Updating VAT numbers on recurring invoices</strong>
+          <span>Updated 1 week ago · 2 min read</span>
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>Public help center</strong>
+      Publish knowledge base articles to your own domain at <code>/help/&lt;workspace&gt;</code>.
+      Drafts stay private and HTML is strictly sanitized.
+    </figcaption>
+  </figure>
+
+  <!-- 3. Mobile Inbox -->
+  <figure>
+    <div class="phone-frame" aria-label="Mobile ticket triage preview">
+      <div class="phone-top">
+        <span>← #1042</span>
+        <span>Resolve</span>
+      </div>
+      <div class="phone-body">
+        <strong style="font-size: 12px; line-height: 1.3;">
+          Webhook signature mismatch after rotation
+        </strong>
+        <div class="phone-props">
+          <div class="phone-select">Open</div>
+          <div class="phone-select">High</div>
+        </div>
+        <div class="phone-bubble">
+          <strong>Hannah Lindholm</strong>
+          Are timestamps in X-Rezolv-Signature UTC seconds or ms?
+        </div>
+        <div
+          class="phone-bubble"
+          style="background: var(--badge-amber-bg); border-left: 3px solid var(--status-pending);"
+        >
+          <strong style="color: var(--badge-amber-ink);">Internal note</strong>
+          Handler parsed ms; safe to clarify.
+        </div>
+      </div>
+      <div class="phone-nav" aria-hidden="true">
+        <span class="is-active">Inbox</span>
+        <span>Dash</span>
+        <span>People</span>
+        <span>Team</span>
+        <span>Menu</span>
+      </div>
+    </div>
+    <figcaption>
+      <strong>On a phone</strong>
+      Five-tab bottom navigation, slide-over ticket detail, and 44px touch targets
+      built for the agent on call.
+    </figcaption>
+  </figure>
+</div>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3F0E40"/>
+      <stop offset="100%" stop-color="#270829"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="32" y="32" width="1136" height="566" rx="16" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+
+  <!-- Brand Mark -->
+  <g transform="translate(88, 84)">
+    <rect width="56" height="56" rx="12" fill="#4A154B" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+    <path d="M16.6 42V14h13c6.6 0 10.6 3.5 10.6 8.9 0 4.7-3 7.9-8 8.6h-9v10.5h-6.6zm6.6-16.1h6c3 0 4.5-1.2 4.5-3.3 0-2.3-1.5-3.3-4.5-3.3h-6v6.6z" fill="#FFFFFF"/>
+    <path d="M28.4 30.1h7.2L42.4 42h-7.5l-6.5-11.9z" fill="#2BAC76"/>
+    <text x="76" y="40" fill="#FFFFFF" font-family="Lato, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="900" letter-spacing="-0.6">Rezolv</text>
+    <text x="208" y="38" fill="rgba(255,255,255,0.68)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">rezolv.help</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="88" y="252" fill="#FFFFFF" font-family="Lato, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.4">Your support inbox.</text>
+  <text x="88" y="326" fill="#2BAC76" font-family="Lato, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.4">Your Cloudflare account.</text>
+
+  <!-- Subtitle -->
+  <text x="88" y="398" fill="rgba(255,255,255,0.82)" font-family="Lato, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="400">Open-source shared-inbox helpdesk for Cloudflare Workers.</text>
+  <text x="88" y="436" fill="rgba(255,255,255,0.72)" font-family="Lato, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="400">Mandatory AES-256-GCM field-level encryption &amp; Bend 2 formal proofs.</text>
+
+  <!-- Bottom Guarantee Pills -->
+  <g transform="translate(88, 492)" font-family="Lato, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="700">
+    <rect x="0" y="0" width="168" height="44" rx="8" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)"/>
+    <circle cx="22" cy="22" r="5" fill="#2BAC76"/>
+    <text x="38" y="28" fill="#FFFFFF">MIT Licensed</text>
+
+    <rect x="186" y="0" width="254" height="44" rx="8" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)"/>
+    <circle cx="208" cy="22" r="5" fill="#2BAC76"/>
+    <text x="224" y="28" fill="#FFFFFF">Field-Level Encrypted</text>
+
+    <rect x="458" y="0" width="186" height="44" rx="8" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)"/>
+    <circle cx="480" cy="22" r="5" fill="#2BAC76"/>
+    <text x="496" y="28" fill="#FFFFFF">Bend 2 Verified</text>
+
+    <rect x="662" y="0" width="186" height="44" rx="8" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)"/>
+    <circle cx="684" cy="22" r="5" fill="#2BAC76"/>
+    <text x="700" y="28" fill="#FFFFFF">Zero Telemetry</text>
+  </g>
+</svg>

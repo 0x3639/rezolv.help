@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const repoUrl = "https://github.com/0x3639/rezolv";
+---
+
+<BaseLayout
+  title="Page not found — Rezolv"
+  description="The requested page could not be found on rezolv.help."
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <SiteHeader anchorPrefix={base} />
+
+  <main id="main-content">
+    <section class="container">
+      <div class="notfound">
+        <p class="eyebrow">404</p>
+        <h1>Page not found</h1>
+        <p>
+          That path does not exist on <code>rezolv.help</code>. Return to the
+          overview or open the repository on GitHub.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href={base}>Back to Rezolv</a>
+          <a class="btn btn-secondary" href={repoUrl} rel="noopener">
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

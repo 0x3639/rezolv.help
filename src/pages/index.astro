@@ -1,0 +1,1066 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import HeroInboxPreview from "../components/HeroInboxPreview.astro";
+import TicketThreadMock from "../components/TicketThreadMock.astro";
+import ProductScreens from "../components/ProductScreens.astro";
+
+const repoUrl = "https://github.com/0x3639/rezolv";
+const deployGuideUrl = `${repoUrl}/blob/main/docs/deployment.md`;
+const specUrl = `${repoUrl}/blob/main/docs/SPEC.md`;
+const licenseUrl = `${repoUrl}/blob/main/LICENSE`;
+const securityUrl = `${repoUrl}/blob/main/SECURITY.md`;
+
+const bendModules = [
+  {
+    name: "authz",
+    desc: "Tenant, role, and inbox-scope isolation across sessions, API keys, MCP tools, and external sinks.",
+  },
+  {
+    name: "ticket_sla",
+    desc: "Ticket lifecycle transitions, snooze wake rules, and algebraic O(1) business-hours SLA arithmetic.",
+  },
+  {
+    name: "mail_delivery",
+    desc: "Monotonic generation-fenced outbound mail dispatch preventing silent double-sends on timeouts.",
+  },
+  {
+    name: "mail_inbound",
+    desc: "RFC 5322 four-tier header threading and RFC 3834 bounce/auto-responder loop suppression.",
+  },
+  {
+    name: "net_html",
+    desc: "SSRF IPv4/IPv6 CIDR classifier plus differential oracle for the linear O(n) HTML allow-list sanitizer.",
+  },
+  {
+    name: "privacy_graph",
+    desc: "Referential integrity for customer merges, CSAT re-parenting, and multi-batch GDPR erasure.",
+  },
+  {
+    name: "crypto_fle",
+    desc: "Non-leakage policy for field-level encryption modes, blind-token search, and internal-note AI blocks.",
+  },
+];
+
+const localDevSnippet = `git clone https://github.com/0x3639/rezolv.git
+cd rezolv
+npm install
+cp .dev.vars.local.example .dev.vars
+npm run db:migrate:local
+npm run dev      # Worker API + D1/R2/Queues on :8787
+npm run dev:web  # React 19 + Vite UI on :5173`;
+---
+
+<BaseLayout>
+  <SiteHeader />
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <h1>
+            Your support inbox.
+            <span class="accent">Your Cloudflare account.</span>
+          </h1>
+          <p class="hero-lede">
+            Rezolv is an MIT-licensed shared-inbox helpdesk engineered natively
+            for Cloudflare Workers. Every ticket, reply, and customer record is
+            field-level encrypted at rest, critical logic is formally verified
+            in Bend 2, and customer data never leaves your tenant.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="#self-host">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              Deploy with Wrangler
+            </a>
+            <a class="btn btn-secondary btn-lg" href={repoUrl} rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"
+                ></path>
+              </svg>
+              View on GitHub
+            </a>
+          </div>
+
+          <p class="cta-note">
+            First-class Cloudflare Email Routing &amp; Email Sending on Workers
+            Paid ($5/mo base, 3,000 emails included), or plug in Resend,
+            Postmark, or custom HTTP mail on Free. Runs offline locally with
+            zero credentials.
+          </p>
+        </div>
+
+        <ul class="trust-strip" aria-label="Core guarantees">
+          <li>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            MIT licensed
+          </li>
+          <li>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            Field-level encrypted (AES-256-GCM)
+          </li>
+          <li>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            Bend 2 formally verified
+          </li>
+          <li>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            Zero telemetry
+          </li>
+        </ul>
+
+        <HeroInboxPreview />
+      </div>
+    </section>
+
+    <!-- Positioning -->
+    <section class="section section-alt" id="why">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Why Rezolv exists</p>
+          <h2>Between a chaotic shared mailbox and closed SaaS</h2>
+          <p>
+            Small teams outgrow group email long before they want per-seat SaaS
+            pricing, opaque vendor storage, or source-available license traps.
+          </p>
+        </div>
+
+        <div class="compare">
+          <div class="compare-card">
+            <span class="tag">Too little</span>
+            <h3>Shared mailbox</h3>
+            <p>
+              No ownership, no SLA clock, no internal notes, and no per-customer
+              history. Two people answer the same thread — or nobody does.
+            </p>
+          </div>
+
+          <div class="compare-card">
+            <span class="tag">Too locked in</span>
+            <h3>Proprietary &amp; source-available suites</h3>
+            <p>
+              Priced per agent seat, hosted on third-party infrastructure, or
+              encumbered by restrictive licenses that stop you from building on
+              your own stack.
+            </p>
+          </div>
+
+          <div class="compare-card is-us">
+            <span class="tag">Truly yours</span>
+            <h3>Rezolv</h3>
+            <p>
+              Clean-room MIT open source running as one Worker on your
+              Cloudflare account. Mandatory field-level encryption, native
+              Cloudflare Email Service, and machine-checked Bend 2 invariants.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">What you get</p>
+          <h2>Everything between inbound MIME and a verified reply</h2>
+          <p>
+            Fast operator ergonomics paired with defense-in-depth cryptography
+            and zero unnecessary runtime bloat.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 12h-6l-2 3h-4l-2-3H2"></path>
+                <path
+                  d="M5.5 5.5 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.5A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.5z"
+                ></path>
+              </svg>
+            </div>
+            <h3>Tri-pane inbox &amp; keyboard triage</h3>
+            <p>
+              Queues, container-responsive ticket ledger, conversation timeline,
+              and TipTap v3 rich composer. Navigate with <code>j/k</code>,
+              <code>g</code> chords, and a <code>⌘K</code> command palette.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>Mandatory Field-Level Encryption</h3>
+            <p>
+              Native Web Crypto <code>HKDF-SHA-256</code> +
+              <code>AES-256-GCM</code> encrypts customer PII, ticket bodies,
+              drafts, and secrets with 6-field AAD binding, blind indexes, and
+              R2 <code>SSE-C</code>.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <h3>Bend 2 formal verification</h3>
+            <p>
+              Seven security and state-machine modules checked by the Lean
+              4-verified <code>BendTT</code> kernel — executing directly as
+              compiled <code>.mjs</code> kernels alongside a differential
+              sanitizer oracle.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </div>
+            <h3>Cloudflare Email &amp; pluggable HTTP</h3>
+            <p>
+              Native Email Routing and outbound <code>send_email</code> with raw
+              <code>Uint8Array</code> attachments (20 MiB cap) and delivery
+              queues — or swap to Resend, Postmark, or custom HTTP via
+              <code>MAIL_PROVIDER</code>.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 6v6l4 2"></path>
+              </svg>
+            </div>
+            <h3>Business-hours SLAs &amp; snooze</h3>
+            <p>
+              O(1) business-hours calculations honoring schedules, holidays, and
+              timezones. Overdue and Due-soon queues highlight urgency while
+              snoozed tickets wake immediately on customer reply.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 4h16v6H4z"></path>
+                <path d="M4 14h7v6H4z"></path>
+                <path d="m16 14 4 6h-8z"></path>
+              </svg>
+            </div>
+            <h3>RFC 5322 threading &amp; automations</h3>
+            <p>
+              Four-tier header matching threads replies accurately while RFC
+              3834 loop suppression blocks bounces and out-of-office storms.
+              Multi-step rules route, tag, and assign tickets automatically.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path
+                  d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                ></path>
+              </svg>
+            </div>
+            <h3>Knowledge base &amp; Help Center</h3>
+            <p>
+              Author articles with explicit plain or sanitized HTML formatting
+              and publish straight to <code>/help/&lt;workspace&gt;</code> on
+              your domain. Drafts stay private until published.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                ></path>
+                <path
+                  d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                ></path>
+              </svg>
+            </div>
+            <h3>Scoped API, webhooks &amp; MCP</h3>
+            <p>
+              Inbox-scoped <code>rzv_live_*</code> REST keys, HMAC-signed
+              <code>X-Rezolv-Signature</code> webhooks with SSRF guards, Slack
+              &amp; Telegram alerts, and read-only MCP at <code>/api/mcp</code>.
+            </p>
+            <p class="fine">
+              Notification alerts carry IDs and statuses — never raw message
+              text.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v2"></path>
+                <path d="M12 19v2"></path>
+                <path d="m4.9 4.9 1.4 1.4"></path>
+                <path d="m17.7 17.7 1.4 1.4"></path>
+                <path d="M3 12h2"></path>
+                <path d="M19 12h2"></path>
+                <path d="m4.9 19.1 1.4-1.4"></path>
+                <path d="m17.7 6.3 1.4-1.4"></path>
+                <circle cx="12" cy="12" r="4"></circle>
+              </svg>
+            </div>
+            <h3>Opt-in AI &amp; GDPR controls</h3>
+            <p>
+              Workers AI or OpenAI stays off by default behind an explicit
+              decryption-consent gate, and internal notes are SQL-blocked from
+              all AI sinks. Includes DSAR export, erasure, and encrypted R2
+              backups.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security & Formal Verification -->
+    <section class="section section-alt" id="security">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Security &amp; verification</p>
+          <h2>Encrypted at the field level. Proved in Bend 2.</h2>
+          <p>
+            Rather than trusting perimeter auth alone, Rezolv protects sensitive
+            columns inside D1 and R2 and checks its core policy logic with a
+            Lean 4-verified theorem prover.
+          </p>
+        </div>
+
+        <div class="verify-grid">
+          <!-- Left: Field-Level Encryption -->
+          <div class="verify-card">
+            <div class="verify-card-head">
+              <h3>Application-Layer Field-Level Encryption</h3>
+              <span class="pill pill-green">Mandatory · Fail-closed</span>
+            </div>
+            <div class="verify-card-body">
+              <p>
+                Every customer email, phone, ticket subject, message body,
+                draft, CSAT comment, mail outbox envelope, and integration
+                secret is encrypted in the Worker before touching D1.
+              </p>
+
+              <div class="envelope-box">
+                <span class="label">Ciphertext envelope &amp; 6-field AAD</span>
+                <div>enc:v1:&lt;keyId&gt;:&lt;iv&gt;:&lt;ciphertext||tag&gt;</div>
+                <div style="color: var(--fg-muted); margin-top: 4px;">
+                  AAD = ["v1", keyId, orgId, table, rowId, column]
+                </div>
+              </div>
+
+              <dl class="spec-dl">
+                <div class="spec-dl-row">
+                  <dt>Cipher &amp; KDF</dt>
+                  <dd>
+                    Native Web Crypto <code>HKDF-SHA-256</code> +
+                    <code>AES-256-GCM</code> (~2.5 ms for a 50-message thread).
+                  </dd>
+                </div>
+                <div class="spec-dl-row">
+                  <dt>Encrypted search</dt>
+                  <dd>
+                    <code>SEARCH_ENCRYPTION_MODE</code> defaults to
+                    <code>blind_tokens</code> (keyed base32 tokens in FTS5 —
+                    zero plaintext), or <code>metadata_only</code> for strictest
+                    isolation.
+                  </dd>
+                </div>
+                <div class="spec-dl-row">
+                  <dt>Private R2 SSE-C</dt>
+                  <dd>
+                    Attachments and backups store inside a private bucket
+                    (<code>r2.dev</code> disabled) with per-tenant derived keys.
+                  </dd>
+                </div>
+                <div class="spec-dl-row">
+                  <dt>Zero-downtime rotation</dt>
+                  <dd>
+                    Add a new key to <code>ENCRYPTION_KEYS</code>; background
+                    cron re-encrypts 20 rows per 5-minute tick with dual-key
+                    read and search continuity.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Right: Bend 2 Proof Manifest -->
+          <div class="verify-card">
+            <div class="verify-card-head">
+              <h3>Seven Bend 2 Formal Proof Modules</h3>
+              <span class="pill pill-violet">Lean 4 BendTT kernel</span>
+            </div>
+            <div class="verify-card-body">
+              <div class="verdict-bar" role="status">
+                <span>$ bend formal/PROOF.bend --verdict</span>
+                <span class="verdict-pass">ALL PROOFS CHECK</span>
+              </div>
+
+              <p>
+                Bounded decision kernels compile straight to ES module
+                <code>.mjs</code> files behind Zod-validated TypeScript
+                adapters, while unbounded HTML parsing is fuzz-checked against
+                an executable Bend oracle via <code>fast-check</code>.
+              </p>
+
+              <ul class="proof-list">
+                {
+                  bendModules.map((mod) => (
+                    <li class="proof-item">
+                      <code>formal/{mod.name}</code>
+                      <span>{mod.desc}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>One Worker, native Cloudflare primitives, zero servers</h2>
+          <p>
+            Static SPA, API, inbound email, asynchronous queues, and maintenance
+            cron deploy together as a single Worker bundle on your account.
+          </p>
+        </div>
+
+        <div class="flow">
+          <ol class="steps">
+            <li>
+              <div>
+                <h3>A customer emails your domain</h3>
+                <p>
+                  Cloudflare Email Routing streams raw MIME straight to private
+                  R2 staging and checks RFC 3834 loop rules before enqueueing
+                  async parsing.
+                </p>
+                <p class="part">Email Routing · Private R2 · Inbound Queue</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Threaded, encrypted, and routed</h3>
+                <p>
+                  Headers match the message onto its ticket, sensitive fields
+                  are encrypted with <code>AES-256-GCM</code> and blind-indexed,
+                  and automations tag or assign it into the right queue.
+                </p>
+                <p class="part">Workers · Bend 2 · FLE · D1</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Your team triages and replies</h3>
+                <p>
+                  Review customer history, drop an amber internal note excluded
+                  from AI and exports, pick a saved reply, attach files up to 20
+                  MiB, and send with <code>⌘↵</code>.
+                </p>
+                <p class="part">Tri-pane Inbox · Saved replies · Notes</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Generation-fenced delivery telemetry</h3>
+                <p>
+                  Queues dispatch raw <code>Uint8Array</code> attachments over
+                  Cloudflare <code>send_email</code> (or your HTTP mail adapter)
+                  and reconcile delivery, bounce, and complaint events back onto
+                  the thread.
+                </p>
+                <p class="part">
+                  Queues · Cloudflare Email Sending · rezolv-email-events
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <TicketThreadMock />
+        </div>
+      </div>
+    </section>
+
+    <!-- Self-host -->
+    <section class="section section-alt" id="self-host">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Self-host</p>
+          <h2>Deploy on your Cloudflare account, keep it forever</h2>
+          <p>
+            No license key, no phone-home, no per-seat meter. Fork, audit, and
+            run Rezolv on your own edge infrastructure under the MIT License.
+          </p>
+        </div>
+
+        <div class="selfhost">
+          <div>
+            <ol class="steps">
+              <li>
+                <div>
+                  <h3>Provision D1, private R2, queues, and secrets</h3>
+                  <p>
+                    Create the D1 database, R2 attachment bucket, and mail
+                    queues with Wrangler, then upload high-entropy
+                    <code>AUTH_SECRET</code> and <code>ENCRYPTION_KEYS</code>
+                    secrets.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Connect inbound &amp; outbound mail</h3>
+                  <p>
+                    Enable Cloudflare Email Routing plus
+                    <code>wrangler email sending enable</code> and a
+                    <code>rezolv-email-events</code> queue subscription — or set
+                    <code>MAIL_PROVIDER</code> to <code>http-resend</code>,
+                    <code>http-postmark</code>, or <code>http-custom</code>.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Apply migrations &amp; lock Single Mode</h3>
+                  <p>
+                    Run <code>wrangler d1 migrations apply DB --remote</code>
+                    and <code>wrangler deploy</code>. Complete first-run owner
+                    setup at <code>/signup</code>, which atomically locks public
+                    registration via <code>system_state</code>.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Run readiness checks &amp; invite teammates</h3>
+                  <p>
+                    Open <strong>Settings → Setup &amp; health</strong> to
+                    verify FLE secrets, search mode, and
+                    <code>cf-bounce</code> MX/SPF/DKIM/DMARC records, then
+                    invite agents by email.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="cli-card">
+              <div class="cli-card-head">
+                <span>Try offline locally (zero Cloudflare credentials)</span>
+                <button
+                  type="button"
+                  class="cli-copy"
+                  id="copy-cli-btn"
+                  data-copy={localDevSnippet}
+                >
+                  Copy
+                </button>
+              </div>
+              <pre><code><span class="comment"># Captures outbound &amp; system mail into local D1 (Settings -&gt; Dev Mail)</span>
+{localDevSnippet}</code></pre>
+            </div>
+
+            <div class="requirements">
+              <h3>You will need</h3>
+              <ul>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  <span>
+                    Node.js 22+ and Wrangler (&gt;= 4.139.0) with a Cloudflare
+                    account
+                  </span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  <span>
+                    Your support domain on Cloudflare DNS for native Email
+                    Routing &amp; Email Sending
+                  </span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  <span>
+                    R2 activated on your account (strictly private bucket, no
+                    <code>r2.dev</code>)
+                  </span>
+                </li>
+                <li>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  <span>
+                    Optional Resend, Postmark, or custom HTTP relay if running
+                    on Workers Free or external DNS
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <aside class="callout">
+            <h3>What it costs to run</h3>
+            <p>
+              Nothing to us — Rezolv is MIT-licensed open source. You pay
+              Cloudflare directly for the primitives your Worker consumes.
+            </p>
+            <p>
+              <strong>Cloudflare Workers Paid ($5/mo base)</strong> is
+              recommended for production deployments:
+            </p>
+            <ul>
+              <li>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>
+                  <strong>Native outbound mail:</strong> Cloudflare Email
+                  Sending to arbitrary external customers requires Workers Paid
+                  (3,000 emails/month included; $0.35 per additional 1,000).
+                </span>
+              </li>
+              <li>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>
+                  <strong>CPU headroom for crypto &amp; MIME:</strong>
+                  PBKDF2-100k sign-in hashing, AES-256-GCM FLE decryption, and
+                  inbound MIME parsing fit comfortably in Paid's 30 s budget
+                  (vs. Free's 10 ms ceiling).
+                </span>
+              </li>
+              <li>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>
+                  <strong>Evaluating on Free?</strong> Inbound Email Routing is
+                  unlimited on Free, and you can send external replies by
+                  setting <code>MAIL_PROVIDER=http-resend</code>,
+                  <code>http-postmark</code>, or <code>http-custom</code>.
+                </span>
+              </li>
+            </ul>
+            <p class="callout-link">
+              <a href={deployGuideUrl} rel="noopener">
+                Read the full deployment &amp; cutover runbook →
+              </a>
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- In the product -->
+    <section class="section" id="screens">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">In the product</p>
+          <h2>Calm, accessible ergonomics across desktop and phone</h2>
+          <p>
+            Verified WCAG 2.1 AA contrast in light and dark themes, self-hosted
+            Lato typography with zero external font requests, and a dedicated
+            mobile layout for on-call triage.
+          </p>
+        </div>
+
+        <ProductScreens />
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Questions</p>
+          <h2>Before you deploy</h2>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>Is Rezolv truly open source?</summary>
+            <p>
+              Yes. Rezolv is released under the permissive
+              <strong>MIT License</strong> (with DCO 1.1 sign-off for
+              contributions). You can inspect, fork, modify, self-host, or build
+              commercial products on it with no source-available restrictions.
+              <a href={licenseUrl} rel="noopener">Read the MIT License</a>.
+            </p>
+          </details>
+
+          <details>
+            <summary>What does Field-Level Encryption protect against?</summary>
+            <p>
+              Standard cloud encryption-at-rest protects physical disks, not a
+              leaked D1 SQL dump or R2 snapshot. Rezolv encrypts customer
+              identities, ticket subjects, message bodies, drafts, internal
+              notes, CSAT comments, outbound mail envelopes, and webhook secrets
+              inside the Worker using Web Crypto <code>HKDF-SHA-256</code> +
+              <code>AES-256-GCM</code> bound to a canonical 6-field AAD.
+            </p>
+            <p>
+              Exact lookups use domain-separated <code>HMAC-SHA-256</code> blind
+              indexes, FTS5 defaults to keyed <code>blind_tokens</code> (zero
+              plaintext in the index), attachments use private R2
+              <code>SSE-C</code>, and <code>ENCRYPTION_KEYS</code> supports
+              zero-downtime background rotation.
+            </p>
+          </details>
+
+          <details>
+            <summary>What is formally verified with Bend 2?</summary>
+            <p>
+              Seven critical domain and security modules —
+              <code>authz</code>, <code>ticket_sla</code>,
+              <code>mail_delivery</code>, <code>mail_inbound</code>,
+              <code>net_html</code>, <code>privacy_graph</code>, and
+              <code>crypto_fle</code> — are specified with algebraic laws and
+              checked through Bend 2's Lean 4-verified <code>BendTT</code>
+              kernel (<code>bend formal/PROOF.bend --verdict</code>).
+            </p>
+            <p>
+              Bounded decision kernels execute directly in Workers as compiled
+              <code>.mjs</code> modules behind typed Zod adapters, while the
+              production linear-time HTML sanitizer is differentially fuzzed
+              against the compiled Bend oracle with <code>fast-check</code>.
+            </p>
+          </details>
+
+          <details>
+            <summary>Can I run Rezolv on the Cloudflare Workers Free plan?</summary>
+            <p>
+              Yes for evaluation and low-volume personal setups, with two clear
+              boundaries: Cloudflare restricts native outbound
+              <code>send_email</code> on Workers Free to pre-verified account
+              addresses (so external customer replies require Workers Paid or
+              setting <code>MAIL_PROVIDER</code> to <code>http-resend</code>,
+              <code>http-postmark</code>, or <code>http-custom</code>), and
+              PBKDF2-100k sign-in hashing can approach the Free 10 ms CPU
+              ceiling under load. For production teams, Workers Paid ($5/mo
+              base) unlocks 30 s CPU and 3,000 native emails/month.
+            </p>
+          </details>
+
+          <details>
+            <summary>Does any customer data leave my Cloudflare account?</summary>
+            <p>
+              Tickets, customers, attachments, and backups remain inside your D1
+              database and private R2 bucket. When using native Cloudflare Email
+              Routing and Email Sending, inbound and outbound mail stay inside
+              Cloudflare as well — or route through your chosen HTTP provider if
+              configured. There is zero telemetry, zero phone-home, and no
+              third-party analytics or font CDN requests.
+            </p>
+            <p>
+              AI assist is disabled by default and requires explicit admin
+              decryption consent before sending any external thread text to
+              Workers AI or OpenAI. Internal notes are SQL-blocked from all AI
+              sinks.
+            </p>
+          </details>
+
+          <details>
+            <summary>How does Single Mode protect a self-hosted instance?</summary>
+            <p>
+              Rezolv defaults to <code>DEPLOYMENT_MODE=single_tenant</code>.
+              After you create the initial owner account at
+              <code>/signup</code> (optionally guarded by
+              <code>BOOTSTRAP_TOKEN</code>), a singleton
+              <code>system_state (id = 1)</code> row atomically locks public
+              registration forever. Inbox creation is restricted to
+              <code>ALLOWED_INBOX_DOMAINS</code>, and teammates join strictly by
+              admin invitation.
+            </p>
+          </details>
+
+          <details>
+            <summary>How do I connect external tools or AI coding agents?</summary>
+            <p>
+              Create capability- and inbox-scoped <code>rzv_live_*</code> API
+              keys for the <code>/api/v1/*</code> REST API or the read-only
+              JSON-RPC MCP endpoint at <code>/api/mcp</code> (built for Claude
+              Code, Claude Desktop, and Cursor). Outbound webhooks sign payloads
+              with <code>X-Rezolv-Signature</code> (HMAC-SHA-256 + 5-minute
+              replay window) behind layered SSRF protection.
+            </p>
+          </details>
+
+          <details>
+            <summary>How do I report a security vulnerability?</summary>
+            <p>
+              Open a private GitHub Security Advisory on the repository or email
+              <a href="mailto:security@rezolv.help">security@rezolv.help</a>.
+              Reports receive acknowledgement within 72 hours. Full scope and
+              disclosure SLAs are documented in
+              <a href={securityUrl} rel="noopener">SECURITY.md</a>.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Band -->
+    <section class="band">
+      <div class="container">
+        <h2>Own your helpdesk, keys, and code</h2>
+        <p>
+          MIT-licensed, field-level encrypted, and formally verified for
+          Cloudflare Workers. Run it offline locally in two minutes or deploy to
+          your own Cloudflare account.
+        </p>
+        <div class="cta-row">
+          <a
+            class="btn btn-primary btn-lg"
+            href={deployGuideUrl}
+            rel="noopener"
+          >
+            Read deployment guide
+          </a>
+          <a class="btn btn-on-rail btn-lg" href={repoUrl} rel="noopener">
+            View on GitHub
+          </a>
+          <a class="btn btn-on-rail btn-lg" href={specUrl} rel="noopener">
+            Architecture spec
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById("copy-cli-btn");
+      if (!btn) return;
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy") || "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = "Copied";
+          window.setTimeout(() => {
+            btn.textContent = prev || "Copy";
+          }, 1600);
+        } catch {
+          btn.textContent = "Select text";
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

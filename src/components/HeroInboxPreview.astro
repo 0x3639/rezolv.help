@@ -1,0 +1,428 @@
+---
+// Interactive tri-pane shared inbox preview faithful to Rezolv's Part 6 design spec
+const sampleTickets = [
+  {
+    id: "1042",
+    status: "open",
+    statusLabel: "Open",
+    priority: "High",
+    subject: "Webhook signature mismatch after key rotation",
+    customer: "Hannah Lindholm",
+    customerEmail: "hannah@northwind.dev",
+    initials: "HL",
+    assignee: "Maya",
+    tag: "webhooks",
+    sla: "Due in 42m",
+    slaTone: "warn",
+    unread: true,
+    time: "4m",
+    customerBody:
+      "We rotated our staging webhook secret this morning and started seeing 401s on X-Rezolv-Signature verification. Are timestamps UTC seconds or milliseconds?",
+    noteAuthor: "Devon (internal note)",
+    noteTime: "2m ago",
+    noteBody:
+      "Checked delivery logs — their handler is multiplying Date.now() instead of using the raw t= header string. Safe to clarify without sharing secret metadata.",
+    agentAuthor: "Maya",
+    agentInitials: "MK",
+    agentTime: "Just now",
+    agentBody:
+      'Hi Hannah — the t= component in X-Rezolv-Signature is Unix epoch seconds, and the HMAC-SHA-256 is computed over timestamp + "." + rawBody before JSON parsing. We also enforce a 5-minute replay window.',
+    delivery: "Delivered via Cloudflare Email Sending (cf-bounce)",
+  },
+  {
+    id: "1041",
+    status: "open",
+    statusLabel: "Open",
+    priority: "Urgent",
+    subject: "EU customer DSAR export request for account #882",
+    customer: "Lukas Brenner",
+    customerEmail: "privacy@kestrel.io",
+    initials: "LB",
+    assignee: "Devon",
+    tag: "gdpr",
+    sla: "Overdue 12m",
+    slaTone: "breach",
+    unread: true,
+    time: "19m",
+    customerBody:
+      "Hello team, could you send a full data export for all support correspondence tied to privacy@kestrel.io and confirm internal team notes are excluded?",
+    noteAuthor: "Maya (internal note)",
+    noteTime: "11m ago",
+    noteBody:
+      "Customer export bundle generated from Customers -> Lukas Brenner. Confirmed internal_note rows are excluded by the privacy_graph kernel.",
+    agentAuthor: "Devon",
+    agentInitials: "DR",
+    agentTime: "6m ago",
+    agentBody:
+      "Hi Lukas, your complete JSON export is ready and excludes all internal staff notes by design. Reply here if you would like us to proceed with full erasure after you verify the archive.",
+    delivery: "Delivered via Cloudflare Email Sending (cf-bounce)",
+  },
+  {
+    id: "1039",
+    status: "waiting",
+    statusLabel: "Waiting",
+    priority: "Normal",
+    subject: "Adding secondary sending domain for support@eu.acme.dev",
+    customer: "Priya Nair",
+    customerEmail: "priya@acme.dev",
+    initials: "PN",
+    assignee: "Maya",
+    tag: "dns",
+    sla: "On track",
+    slaTone: "ok",
+    unread: false,
+    time: "2h",
+    customerBody:
+      "We added eu.acme.dev to ALLOWED_INBOX_DOMAINS. Do we need a second rezolv-email-events queue subscription for the new domain?",
+    noteAuthor: "Maya (internal note)",
+    noteTime: "1h ago",
+    noteBody:
+      "Yes — Cloudflare requires one queue subscription per verified sending domain with both --zone-id and --domain.",
+    agentAuthor: "Maya",
+    agentInitials: "MK",
+    agentTime: "1h ago",
+    agentBody:
+      "Yes! Run wrangler email sending enable eu.acme.dev and create one additional rezolv-email-events subscription scoped to that domain, then re-run Setup & health to verify cf-bounce.eu.acme.dev.",
+    delivery: "Delivered via Cloudflare Email Sending (cf-bounce)",
+  },
+  {
+    id: "1036",
+    status: "pending",
+    statusLabel: "Pending",
+    priority: "Low",
+    subject: "Read-only MCP token scoped to billing inbox only",
+    customer: "Samir Patel",
+    customerEmail: "samir@foundry.tools",
+    initials: "SP",
+    assignee: "Unassigned",
+    tag: "mcp",
+    sla: "Snoozed",
+    slaTone: "ok",
+    unread: false,
+    time: "5h",
+    customerBody:
+      "Can we give Claude Desktop a read-only MCP key that only sees tickets arriving at billing@foundry.tools without exposing security@?",
+    noteAuthor: "Devon (internal note)",
+    noteTime: "4h ago",
+    noteBody:
+      "Standard rzv_live_* key with scope mcp:read and inboxIds restricted to billing. Enforced by Bend authz kernel across all 5 MCP tools.",
+    agentAuthor: "Devon",
+    agentInitials: "DR",
+    agentTime: "4h ago",
+    agentBody:
+      "Yes — create an rzv_live_* key in Settings -> API Keys with mcp:read and restrict it to your billing inbox. All five /api/mcp tools enforce that inbox scope on every query.",
+    delivery: "Delivered via Cloudflare Email Sending (cf-bounce)",
+  },
+];
+---
+
+<figure class="app-frame" aria-label="Interactive Rezolv shared inbox preview">
+  <div class="app-frame-bar" aria-hidden="true">
+    <span class="win-dot"></span>
+    <span class="win-dot"></span>
+    <span class="win-dot"></span>
+    <div class="url">
+      <span class="url-lock">https://support.rezolv.help/inbox/1042</span>
+      <span class="url-tag">FLE · AES-256-GCM · k1</span>
+    </div>
+  </div>
+
+  <div class="mock-shell" id="hero-inbox-preview">
+    <!-- Pane 0: Navigation Rail -->
+    <aside class="mock-rail" aria-label="Workspace navigation preview">
+      <div class="mock-ws-badge">
+        <span class="mock-ws-icon" aria-hidden="true">R</span>
+        <span>Acme Support</span>
+      </div>
+      <div class="mock-jump">
+        <span>Jump to…</span>
+        <kbd>⌘K</kbd>
+      </div>
+
+      <div class="mock-rail-group">Workspace</div>
+      <div class="mock-rail-item is-active">
+        <span>Inbox</span>
+        <span class="num">12</span>
+      </div>
+      <div class="mock-rail-item"><span>Dashboard</span></div>
+      <div class="mock-rail-item"><span>Customers</span></div>
+
+      <div class="mock-rail-group">Operations</div>
+      <div class="mock-rail-item"><span>Knowledge Base</span></div>
+      <div class="mock-rail-item"><span>Reports</span></div>
+      <div class="mock-rail-item"><span>Automations</span></div>
+
+      <div class="mock-rail-group">Admin</div>
+      <div class="mock-rail-item"><span>Team</span></div>
+      <div class="mock-rail-item"><span>Settings</span></div>
+
+      <div class="mock-rail-dock">
+        <span>Single Mode</span>
+        <span class="mock-rail-mode">LOCKED</span>
+      </div>
+    </aside>
+
+    <!-- Pane 1: Queue Sidebar -->
+    <div class="mock-queues" aria-label="Queues preview">
+      <div class="mock-queues-title">Queues</div>
+      <div class="mock-queue-row is-active">
+        <span>Open</span><span class="count">12</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Overdue</span><span class="count count-danger">1</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Due Soon</span><span class="count">3</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Unassigned</span><span class="count">4</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Mine</span><span class="count">5</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Waiting</span><span class="count">6</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Snoozed</span><span class="count">2</span>
+      </div>
+      <div class="mock-queue-row">
+        <span>Resolved</span><span class="count">184</span>
+      </div>
+      <div class="mock-queue-divider"></div>
+      <div class="mock-queues-title">Saved views</div>
+      <div class="mock-queue-row"><span>Urgent SLA</span></div>
+      <div class="mock-queue-row"><span>GDPR requests</span></div>
+    </div>
+
+    <!-- Pane 2: Ticket Ledger -->
+    <div class="mock-ledger" aria-label="Ticket queue list">
+      <div class="mock-ledger-head">
+        <h3>Open <span class="num" style="color: var(--fg-muted); font-weight: 700;">12</span></h3>
+        <span class="mock-mini-btn">New ticket</span>
+      </div>
+      <div class="mock-search-bar">
+        <span>Search exact words, #ticket…</span>
+        <span class="mock-fle-pill">Encrypted</span>
+      </div>
+      <div class="mock-ticket-list" role="listbox" aria-label="Sample tickets">
+        {
+          sampleTickets.map((t, index) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={index === 0 ? "true" : "false"}
+              class:list={[
+                "mock-ticket-row",
+                { "is-selected": index === 0, "is-unread": t.unread },
+              ]}
+              data-ticket-idx={index}
+            >
+              <div class="mock-ticket-top">
+                <span class="mock-ticket-id">
+                  <span
+                    class:list={[
+                      "dot",
+                      {
+                        "dot-open": t.status === "open",
+                        "dot-waiting": t.status === "waiting",
+                        "dot-pending": t.status === "pending",
+                      },
+                    ]}
+                    style="margin-right: 0;"
+                  />
+                  #{t.id}
+                </span>
+                <span class="num">{t.time}</span>
+              </div>
+              <div class="mock-ticket-subj">{t.subject}</div>
+              <div class="mock-ticket-sub">
+                <span>{t.customer}</span>
+                <span
+                  class:list={[
+                    "mock-sla",
+                    {
+                      "mock-sla-warn": t.slaTone === "warn",
+                      "mock-sla-breach": t.slaTone === "breach",
+                      "mock-sla-ok": t.slaTone === "ok",
+                    },
+                  ]}
+                >
+                  {t.sla}
+                </span>
+              </div>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Pane 3: Conversation Panel -->
+    <div class="mock-convo" aria-live="polite">
+      <div class="mock-convo-head">
+        <div class="mock-convo-title">
+          <strong id="mock-subject">#{sampleTickets[0].id} · {sampleTickets[0].subject}</strong>
+          <span class="pill pill-green" id="mock-status">{sampleTickets[0].statusLabel}</span>
+        </div>
+        <div class="mock-convo-props">
+          <span class="mock-prop-chip" id="mock-priority">Priority: {sampleTickets[0].priority}</span>
+          <span class="mock-prop-chip" id="mock-assignee">Assignee: {sampleTickets[0].assignee}</span>
+          <span class="mock-prop-chip" id="mock-tag">#{sampleTickets[0].tag}</span>
+        </div>
+      </div>
+
+      <div class="mock-convo-body">
+        <div class="mock-msg">
+          <div class="mock-av is-cust" id="mock-cust-av" aria-hidden="true">{sampleTickets[0].initials}</div>
+          <div>
+            <div class="mock-msg-meta">
+              <strong id="mock-cust-name">{sampleTickets[0].customer}</strong>
+              <span id="mock-cust-email">{sampleTickets[0].customerEmail}</span>
+            </div>
+            <p id="mock-cust-body">{sampleTickets[0].customerBody}</p>
+          </div>
+        </div>
+
+        <div class="mock-note">
+          <div class="mock-note-label">
+            <span id="mock-note-author">{sampleTickets[0].noteAuthor}</span>
+            <span>Excluded from AI &amp; DSAR</span>
+          </div>
+          <p id="mock-note-body">{sampleTickets[0].noteBody}</p>
+        </div>
+
+        <div class="mock-msg">
+          <div class="mock-av" id="mock-agent-av" aria-hidden="true">{sampleTickets[0].agentInitials}</div>
+          <div>
+            <div class="mock-msg-meta">
+              <strong id="mock-agent-name">{sampleTickets[0].agentAuthor}</strong>
+              <span id="mock-agent-time">{sampleTickets[0].agentTime}</span>
+            </div>
+            <p id="mock-agent-body">{sampleTickets[0].agentBody}</p>
+          </div>
+        </div>
+
+        <div class="mock-delivery-row">
+          <span class="pill pill-green">Sent</span>
+          <span id="mock-delivery">{sampleTickets[0].delivery}</span>
+        </div>
+      </div>
+
+      <div class="mock-composer" id="mock-composer">
+        <div class="mock-composer-tabs" role="tablist" aria-label="Composer mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="mock-composer-tab is-active"
+            data-composer-mode="reply"
+          >
+            Reply (R)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="mock-composer-tab"
+            data-composer-mode="note"
+          >
+            Internal Note (P)
+          </button>
+        </div>
+        <div class="mock-composer-body" id="mock-composer-placeholder">
+          Reply to Hannah Lindholm… (encrypted at rest via AES-256-GCM)
+        </div>
+        <div class="mock-composer-foot">
+          <span>B · I · List · Link · 20 MiB raw Uint8Array</span>
+          <span class="mock-mini-btn" id="mock-composer-cta">Send · ⌘↵</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<script is:inline define:vars={{ sampleTickets }}>
+  (() => {
+    const root = document.getElementById("hero-inbox-preview");
+    if (!root) return;
+
+    const rows = Array.from(root.querySelectorAll("[data-ticket-idx]"));
+    const tabs = Array.from(root.querySelectorAll("[data-composer-mode]"));
+    const composer = document.getElementById("mock-composer");
+    const placeholder = document.getElementById("mock-composer-placeholder");
+    const cta = document.getElementById("mock-composer-cta");
+    const urlBar = root.closest(".app-frame")?.querySelector(".url-lock");
+
+    let activeTicket = sampleTickets[0];
+    let activeMode = "reply";
+
+    const updateComposer = () => {
+      if (!composer || !placeholder || !cta) return;
+      const isNote = activeMode === "note";
+      composer.classList.toggle("is-note-mode", isNote);
+      placeholder.textContent = isNote
+        ? "Add an internal note for your team… (SQL-blocked from all AI prompts and customer exports)"
+        : `Reply to ${activeTicket.customer}… (encrypted at rest via AES-256-GCM)`;
+      cta.textContent = isNote ? "Save Note · ⌘↵" : "Send · ⌘↵";
+      tabs.forEach((tab) => {
+        const selected = tab.getAttribute("data-composer-mode") === activeMode;
+        tab.classList.toggle("is-active", selected);
+        tab.setAttribute("aria-selected", String(selected));
+      });
+    };
+
+    const selectTicket = (idx) => {
+      const t = sampleTickets[idx];
+      if (!t) return;
+      activeTicket = t;
+      rows.forEach((row, i) => {
+        const selected = i === idx;
+        row.classList.toggle("is-selected", selected);
+        row.setAttribute("aria-selected", String(selected));
+      });
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setText("mock-subject", `#${t.id} · ${t.subject}`);
+      setText("mock-status", t.statusLabel);
+      setText("mock-priority", `Priority: ${t.priority}`);
+      setText("mock-assignee", `Assignee: ${t.assignee}`);
+      setText("mock-tag", `#${t.tag}`);
+      setText("mock-cust-av", t.initials);
+      setText("mock-cust-name", t.customer);
+      setText("mock-cust-email", t.customerEmail);
+      setText("mock-cust-body", t.customerBody);
+      setText("mock-note-author", t.noteAuthor);
+      setText("mock-note-body", t.noteBody);
+      setText("mock-agent-av", t.agentInitials);
+      setText("mock-agent-name", t.agentAuthor);
+      setText("mock-agent-time", t.agentTime);
+      setText("mock-agent-body", t.agentBody);
+      setText("mock-delivery", t.delivery);
+      if (urlBar) {
+        urlBar.textContent = `https://support.rezolv.help/inbox/${t.id}`;
+      }
+      updateComposer();
+    };
+
+    rows.forEach((row) => {
+      row.addEventListener("click", () => {
+        const idx = Number(row.getAttribute("data-ticket-idx"));
+        if (!Number.isNaN(idx)) selectTicket(idx);
+      });
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const mode = tab.getAttribute("data-composer-mode");
+        if (mode === "reply" || mode === "note") {
+          activeMode = mode;
+          updateComposer();
+        }
+      });
+    });
+  })();
+</script>
